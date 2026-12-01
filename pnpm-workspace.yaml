@@ -3,4 +3,5 @@ packages:
 
 # Force patched zod across the tree (incl. Remotion studio transitive) for GHSA-mrhx-c7xc-m3w5.
 overrides:
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0 <8'
   zod: "^4.6.7"
