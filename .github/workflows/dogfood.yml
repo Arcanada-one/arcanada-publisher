@@ -60,5 +60,5 @@ jobs:
           curl -fsS -X POST \
             -H "Content-Type: application/json" \
             -d '{"category":"aal_drift","source":"arcanada-publisher","message":"sandbox verify failed — AAL L2 controls may have drifted"}' \
-            https://ops.arcanada.one/events || \
+            https://ops.arcanada.ai/events || \
             echo "ops endpoint unreachable or rejected aal_drift — drift still recorded in this run log"

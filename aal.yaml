@@ -3,7 +3,7 @@ spec: https://github.com/Arcanada-one/datarim/blob/main/documentation/mandates/a
 current_aal: L1
 target_aal: L2
 last_validated: 2026-05-21
-public_page: https://arcanada.one/publisher/aal
+public_page: https://arcanada.ai/publisher/aal
 
 weakest_links:
   - cookie-expiry-detection

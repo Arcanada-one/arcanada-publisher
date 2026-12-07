@@ -5,7 +5,7 @@
   "description": "OSS browser publisher (Facebook / LinkedIn / X / Reddit / VK) \u2014 Playwright + agent-callable CLI/HTTP",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://arcanada.one/publisher",
+  "homepage": "https://arcanada.ai/publisher",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Arcanada-one/arcanada-publisher.git"

@@ -5,7 +5,7 @@
 
 ## Rule
 
-Every social post (Facebook, LinkedIn, X/Twitter, VKontakte, Reddit — everything except `arcanada.one` / `datarim.club` / other site domains in the ecosystem) **MUST** include a link to the canonical Telegram-channel post in the **first comment under the post** (not in the post body).
+Every social post (Facebook, LinkedIn, X/Twitter, VKontakte, Reddit — everything except `arcanada.ai` / `datarim.club` / other site domains in the ecosystem) **MUST** include a link to the canonical Telegram-channel post in the **first comment under the post** (not in the post body).
 
 The canonical TG post lives in `@valentovtypes` (`Valentov Types Letters`, public channel, ID `-1003819390976`). URL pattern: `https://t.me/valentovtypes/<msg_id>`.
 
@@ -64,7 +64,7 @@ own link does not need a comment.
 5. **Immediately after each social publish**, add a first comment with at minimum:
    ```
    Канонический пост (полная версия с картинками): https://t.me/valentovtypes/<msg_id>
-   Статья на сайте: https://arcanada.one/<lang>/blog/<slug>
+   Статья на сайте: https://arcanada.ai/<lang>/blog/<slug>
    [+ optional ecosystem project links per post topic]
    ```
 6. If the post body declares «no links» as a rhetorical move (sci-fi posts, manifesto-style), the first comment **still** contains the TG canonical — treat it as attribution / sourcing, not as «links reinforcing claims».
@@ -99,7 +99,7 @@ For legacy `fb-publish` / `li-publish` shell scripts: the operator chains `fb-pu
 
 ## Exceptions
 
-- **Pure site cross-post** between arcanada.one and datarim.club: no TG link needed (the audience overlaps with TG subscribers; cross-link is between sites only).
+- **Pure site cross-post** between arcanada.ai and datarim.club: no TG link needed (the audience overlaps with TG subscribers; cross-link is between sites only).
 - **TG-channel reply / quote**: obviously no self-link needed.
 - **First comment fails to post** for technical reasons (bot blocked / DOM drift / rate limit): retry up to 3× with backoff. If still fails — log as `tg_canonical_link_missing` warning and surface to operator. Do not auto-delete the social post — operator decides whether to fix or accept gap.
 
