@@ -145,6 +145,17 @@ describe("consent login (real loopback listener)", () => {
     redirect.searchParams.set("state", url.searchParams.get("state") ?? "");
     expect((await fetch(redirect)).status).toBe(200);
     await loginDone;
+    const net = await import("node:net");
+    const holder = net.createServer();
+    await new Promise<void>((res) => holder.listen(probe, "127.0.0.1", () => res()));
+    const busy = new AuthManager("origin", {
+      transport: () => Promise.resolve(tokenOk),
+      env: { ...ENV, YOUTUBE_OAUTH_LOOPBACK_PORT: String(probe) },
+      profilesRoot,
+      openUrl: () => {},
+    });
+    await expect(busy.login()).rejects.toMatchObject({ code: ErrorCode.INTERNAL_PANIC });
+    await new Promise<void>((res) => holder.close(() => res()));
     for (const bad of ["80", "abc", "70000"]) {
       const a = new AuthManager("origin", {
         transport: () => Promise.resolve(tokenOk),

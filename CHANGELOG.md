@@ -6,6 +6,10 @@ All notable changes to `arcanada-publisher` are documented here. The format foll
 
 ### Added
 
+- YouTube adapter: optional `YOUTUBE_OAUTH_LOOPBACK_PORT` (1024..65535) pins the
+  127.0.0.1 consent listener, so a login run on a server can be completed from a
+  browser on another machine through `ssh -L`. Default stays any free port; a bad
+  value or a busy port fails closed. Procedure in `docs/youtube.md` § 1.1.
 - `docs/how-to/blog-audio-narration.md` — recipe for generating RU (Silero) + EN (Kokoro) blog narration. Documents the mandatory **normalize-don't-strip** rule for RU text (numbers->words via `num2words`, Latin->Cyrillic transliteration, stress markers with `+` before the stressed vowel), the md5 method for verifying a stress marker without listening, the fragile sidecar-tunnel workflow (sequential RU/EN, resumable, keepalive), `MAX_CHUNK_CHARS=600`, and the **mandatory Cloudflare cache purge** after overwriting an R2 audio asset. Mirrored as a rule in `skills/publishing/SKILL.md` § Blog audio narration.
 - `@arcanada/publisher-video` 0.1.0-pre.0 — new `packages/video-generator`
   package. Turns a cover image + optional audio into a polished MP4 for social
