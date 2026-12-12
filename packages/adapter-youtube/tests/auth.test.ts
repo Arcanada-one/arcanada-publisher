@@ -114,6 +114,48 @@ describe("consent login (real loopback listener)", () => {
     await expect(auth.login()).rejects.toMatchObject({ code: ErrorCode.AUTH_EXPIRED });
   });
 
+  it("YOUTUBE_OAUTH_LOOPBACK_PORT pins the 127.0.0.1 redirect port; a bad value fails closed", async () => {
+    const probe = await import("node:net").then(
+      (net) =>
+        new Promise<number>((res) => {
+          const srv = net.createServer();
+          srv.listen(0, "127.0.0.1", () => {
+            const port = (srv.address() as { port: number }).port;
+            srv.close(() => res(port));
+          });
+        }),
+    );
+    const profilesRoot = await mkdtemp(join(tmpdir(), "pub0035-auth-"));
+    let consentUrl = "";
+    const auth = new AuthManager("origin", {
+      transport: () => Promise.resolve(tokenOk),
+      env: { ...ENV, YOUTUBE_OAUTH_LOOPBACK_PORT: String(probe) },
+      profilesRoot,
+      openUrl: (u) => {
+        consentUrl = u;
+      },
+    });
+    const loginDone = auth.login();
+    await waitFor(() => consentUrl !== "");
+    const url = new URL(consentUrl);
+    const redirect = new URL(url.searchParams.get("redirect_uri") ?? "");
+    expect(redirect.hostname).toBe("127.0.0.1");
+    expect(redirect.port).toBe(String(probe));
+    redirect.searchParams.set("code", "4/0Axcode");
+    redirect.searchParams.set("state", url.searchParams.get("state") ?? "");
+    expect((await fetch(redirect)).status).toBe(200);
+    await loginDone;
+    for (const bad of ["80", "abc", "70000"]) {
+      const a = new AuthManager("origin", {
+        transport: () => Promise.resolve(tokenOk),
+        env: { ...ENV, YOUTUBE_OAUTH_LOOPBACK_PORT: bad },
+        profilesRoot,
+        openUrl: () => {},
+      });
+      await expect(a.login()).rejects.toMatchObject({ code: ErrorCode.INVALID_ARGS });
+    }
+  });
+
   it("state mismatch aborts the consent fail-closed", async () => {
     const { auth } = await seededManager(() => tokenOk);
     let consentUrl = "";

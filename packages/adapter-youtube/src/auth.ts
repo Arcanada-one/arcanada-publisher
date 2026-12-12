@@ -106,6 +106,25 @@ export class AuthManager {
 
   private redirectUri = "";
 
+  /**
+   * Loopback port for the consent redirect. Default 0 (any free port). A fixed
+   * port (YOUTUBE_OAUTH_LOOPBACK_PORT) lets an operator whose browser is on
+   * another machine forward it first (`ssh -L <port>:127.0.0.1:<port> host`);
+   * Desktop-app clients accept any 127.0.0.1 port. The bind stays 127.0.0.1.
+   */
+  private loopbackPort(): number {
+    const env = this.deps.env ?? process.env;
+    const raw = env["YOUTUBE_OAUTH_LOOPBACK_PORT"];
+    if (raw === undefined || raw === "") return 0;
+    if (!/^[0-9]{1,5}$/.test(raw) || Number(raw) < 1024 || Number(raw) > 65535) {
+      throw new AdapterError(
+        ErrorCode.INVALID_ARGS,
+        "YOUTUBE_OAUTH_LOOPBACK_PORT must be an integer in 1024..65535",
+      );
+    }
+    return Number(raw);
+  }
+
   /** Single-shot 127.0.0.1 listener: accepts exactly one redirect, then closes. */
   private receiveAuthCode(clientId: string, challenge: string, state: string): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -156,7 +175,23 @@ export class AuthManager {
         }
         resolve(code);
       });
-      server.listen(0, "127.0.0.1", () => {
+      let port: number;
+      try {
+        port = this.loopbackPort();
+      } catch (err) {
+        reject(err);
+        return;
+      }
+      server.once("error", (err: NodeJS.ErrnoException) => {
+        if (timeout) clearTimeout(timeout);
+        reject(
+          new AdapterError(
+            ErrorCode.INTERNAL_PANIC,
+            `loopback listener failed to bind 127.0.0.1:${port} (${err.code ?? "error"})`,
+          ),
+        );
+      });
+      server.listen(port, "127.0.0.1", () => {
         // Timer starts only once the listener is actually up — starting it
         // earlier could fire against a not-yet-listening server (no-op close,
         // leaked late bind).
