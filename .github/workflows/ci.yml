@@ -17,6 +17,7 @@ permissions:
 jobs:
   lint:
     name: Lint + Format
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
@@ -39,6 +40,7 @@ jobs:
 
   typecheck:
     name: TypeScript
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
@@ -56,6 +58,7 @@ jobs:
 
   test:
     name: Tests (vitest)
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
@@ -75,6 +78,7 @@ jobs:
 
   audit:
     name: Dependency audit
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
@@ -92,6 +96,7 @@ jobs:
 
   footprint:
     name: Footprint + supply-chain gates (ARCA-0191)
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
@@ -120,6 +125,7 @@ jobs:
 
   shell:
     name: Shell (shellcheck + bats)
+    timeout-minutes: 15
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
