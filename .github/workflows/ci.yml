@@ -19,7 +19,7 @@ jobs:
     name: Lint + Format
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       # `dest` is pinned per job on purpose. Several runners on a host share
@@ -41,7 +41,7 @@ jobs:
     name: TypeScript
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -58,7 +58,7 @@ jobs:
     name: Tests (vitest)
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -77,7 +77,7 @@ jobs:
     name: Dependency audit
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -94,7 +94,7 @@ jobs:
     name: Footprint + supply-chain gates (ARCA-0191)
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       # These gates are pure grep + bash over the checked-in source tree — no
@@ -122,7 +122,7 @@ jobs:
     name: Shell (shellcheck + bats)
     # Fork deny: refuse untrusted fork PR code on org self-hosted runners.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-general]
+    runs-on: [self-hosted, Linux, X64, arcana-ci-general-host]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
