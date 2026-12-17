@@ -23,6 +23,16 @@ export enum ErrorCode {
   UNSUPPORTED_OPERATION = 15,
   /** Live mutation attempted without the operator-armed state. */
   NOT_ARMED = 16,
+  /** CAPTCHA / human-verification challenge detected; immediate abort, zero retry/bypass (CF-30, D90(f)). */
+  CAPTCHA_HANDOFF = 17,
+  /** Consent / terms / cookie wall requiring operator action; immediate abort, zero click (CF-30, D90(f)). */
+  CONSENT_HANDOFF = 18,
+  /** Persistent browser profile lease is held by another live process; fail closed & requeue (CF-30). */
+  PROFILE_BUSY = 19,
+  /** Irreversible action timed out or returned uncertain ACK; reconcile read-only, never blind-retry (EFFECT-01). */
+  EFFECT_UNKNOWN = 20,
+  /** Browser/generation service quota or credits exhausted; clean halt (CF-30, D90(i)). */
+  QUOTA_EXHAUSTED = 21,
   INTERNAL_PANIC = 99,
 }
 

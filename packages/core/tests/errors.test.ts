@@ -12,6 +12,11 @@ describe("ErrorCode enum", () => {
     expect(ErrorCode.VERIFY_FAILED).toBe(6);
     expect(ErrorCode.NETWORK_GUARD).toBe(7);
     expect(ErrorCode.RATE_LIMIT).toBe(8);
+    expect(ErrorCode.CAPTCHA_HANDOFF).toBe(17);
+    expect(ErrorCode.CONSENT_HANDOFF).toBe(18);
+    expect(ErrorCode.PROFILE_BUSY).toBe(19);
+    expect(ErrorCode.EFFECT_UNKNOWN).toBe(20);
+    expect(ErrorCode.QUOTA_EXHAUSTED).toBe(21);
     expect(ErrorCode.INTERNAL_PANIC).toBe(99);
   });
 });

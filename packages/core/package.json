@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./browser-engine": {
+      "types": "./dist/browser-engine/index.d.ts",
+      "import": "./dist/browser-engine/index.js"
     }
   },
   "files": [
@@ -23,9 +27,11 @@
     "lint": "eslint --no-error-on-unmatched-pattern src tests"
   },
   "dependencies": {
+    "proper-lockfile": "4.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/proper-lockfile": "^4.1.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },
