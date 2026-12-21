@@ -1,0 +1,149 @@
+{
+  "schema": "arcanada-publisher/error-codes/v1",
+  "source": "packages/core/src/errors.ts",
+  "count": 23,
+  "codes": [
+    {
+      "code": 0,
+      "name": "SUCCESS"
+    },
+    {
+      "code": 1,
+      "name": "INVALID_ARGS"
+    },
+    {
+      "code": 2,
+      "name": "MISSING_INPUT"
+    },
+    {
+      "code": 3,
+      "name": "NO_PROFILE"
+    },
+    {
+      "code": 4,
+      "name": "SELECTOR_TIMEOUT"
+    },
+    {
+      "code": 5,
+      "name": "PUBLISH_BUTTON_ABSENT"
+    },
+    {
+      "code": 6,
+      "name": "VERIFY_FAILED"
+    },
+    {
+      "code": 7,
+      "name": "NETWORK_GUARD"
+    },
+    {
+      "code": 8,
+      "name": "RATE_LIMIT"
+    },
+    {
+      "code": 9,
+      "name": "DUPLICATE"
+    },
+    {
+      "code": 10,
+      "name": "CHANNEL_MISMATCH"
+    },
+    {
+      "code": 11,
+      "name": "LANGUAGE_UNRESOLVED"
+    },
+    {
+      "code": 12,
+      "name": "PLAYLIST_BINDING_BROKEN"
+    },
+    {
+      "code": 13,
+      "name": "AUTH_EXPIRED"
+    },
+    {
+      "code": 14,
+      "name": "QUOTA_EXCEEDED"
+    },
+    {
+      "code": 15,
+      "name": "UNSUPPORTED_OPERATION"
+    },
+    {
+      "code": 16,
+      "name": "NOT_ARMED"
+    },
+    {
+      "code": 17,
+      "name": "CAPTCHA_HANDOFF"
+    },
+    {
+      "code": 18,
+      "name": "CONSENT_HANDOFF"
+    },
+    {
+      "code": 19,
+      "name": "PROFILE_BUSY"
+    },
+    {
+      "code": 20,
+      "name": "EFFECT_UNKNOWN"
+    },
+    {
+      "code": 21,
+      "name": "QUOTA_EXHAUSTED"
+    },
+    {
+      "code": 99,
+      "name": "INTERNAL_PANIC"
+    }
+  ],
+  "by_name": {
+    "SUCCESS": 0,
+    "INVALID_ARGS": 1,
+    "MISSING_INPUT": 2,
+    "NO_PROFILE": 3,
+    "SELECTOR_TIMEOUT": 4,
+    "PUBLISH_BUTTON_ABSENT": 5,
+    "VERIFY_FAILED": 6,
+    "NETWORK_GUARD": 7,
+    "RATE_LIMIT": 8,
+    "DUPLICATE": 9,
+    "CHANNEL_MISMATCH": 10,
+    "LANGUAGE_UNRESOLVED": 11,
+    "PLAYLIST_BINDING_BROKEN": 12,
+    "AUTH_EXPIRED": 13,
+    "QUOTA_EXCEEDED": 14,
+    "UNSUPPORTED_OPERATION": 15,
+    "NOT_ARMED": 16,
+    "CAPTCHA_HANDOFF": 17,
+    "CONSENT_HANDOFF": 18,
+    "PROFILE_BUSY": 19,
+    "EFFECT_UNKNOWN": 20,
+    "QUOTA_EXHAUSTED": 21,
+    "INTERNAL_PANIC": 99
+  },
+  "by_code": {
+    "0": "SUCCESS",
+    "1": "INVALID_ARGS",
+    "2": "MISSING_INPUT",
+    "3": "NO_PROFILE",
+    "4": "SELECTOR_TIMEOUT",
+    "5": "PUBLISH_BUTTON_ABSENT",
+    "6": "VERIFY_FAILED",
+    "7": "NETWORK_GUARD",
+    "8": "RATE_LIMIT",
+    "9": "DUPLICATE",
+    "10": "CHANNEL_MISMATCH",
+    "11": "LANGUAGE_UNRESOLVED",
+    "12": "PLAYLIST_BINDING_BROKEN",
+    "13": "AUTH_EXPIRED",
+    "14": "QUOTA_EXCEEDED",
+    "15": "UNSUPPORTED_OPERATION",
+    "16": "NOT_ARMED",
+    "17": "CAPTCHA_HANDOFF",
+    "18": "CONSENT_HANDOFF",
+    "19": "PROFILE_BUSY",
+    "20": "EFFECT_UNKNOWN",
+    "21": "QUOTA_EXHAUSTED",
+    "99": "INTERNAL_PANIC"
+  }
+}

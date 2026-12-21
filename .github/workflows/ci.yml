@@ -37,6 +37,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r lint
       - run: pnpm exec prettier --check "**/*.{ts,md,json,yml,yaml}"
+      - run: pnpm run check:error-codes
 
   typecheck:
     name: TypeScript
