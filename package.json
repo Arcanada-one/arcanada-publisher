@@ -26,7 +26,8 @@
     "audit": "npx --yes pnpm@11.13.1 with 11.13.1 audit --prod --audit-level=high",
     "format": "prettier --write \"**/*.{ts,md,json,yml,yaml}\"",
     "export:error-codes": "node scripts/export-error-codes.mjs",
-    "check:error-codes": "node scripts/export-error-codes.mjs --check"
+    "check:error-codes": "node scripts/export-error-codes.mjs --check",
+    "check:error-codes-doc": "node scripts/check-error-codes-doc.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

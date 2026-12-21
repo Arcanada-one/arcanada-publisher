@@ -38,6 +38,7 @@ jobs:
       - run: pnpm -r lint
       - run: pnpm exec prettier --check "**/*.{ts,md,json,yml,yaml}"
       - run: pnpm run check:error-codes
+      - run: pnpm run check:error-codes-doc
 
   typecheck:
     name: TypeScript
