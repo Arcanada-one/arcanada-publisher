@@ -6,6 +6,7 @@ import type {
   VerifyResult,
 } from "./result.js";
 import type { Platform } from "./platform.js";
+import type { SessionHealthResult } from "./session-health.js";
 
 export interface PublishInput {
   text: string;
@@ -95,6 +96,7 @@ export interface Adapter {
   edit(input: EditInput): Promise<EditResult>;
   delete(input: DeleteInput): Promise<DeleteResult>;
   verify(postUrl: string): Promise<VerifyResult>;
+  healthCheckSession?(profile: string): Promise<SessionHealthResult>;
 }
 
 export abstract class BaseAdapter implements Adapter {

@@ -52,3 +52,6 @@ export { RateLimiter, DEFAULT_RATE_PER_HOUR, WINDOW_MS } from "./rate-limit.js";
 export type { RateLimiterOptions } from "./rate-limit.js";
 
 export * from "./browser-engine/index.js";
+
+export { probeBrowserProfileDir } from "./session-health.js";
+export type { SessionHealthResult, SessionHealthStatus } from "./session-health.js";
