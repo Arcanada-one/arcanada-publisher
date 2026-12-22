@@ -6,7 +6,8 @@ import type {
   VerifyResult,
 } from "./result.js";
 import type { Platform } from "./platform.js";
-import type { SessionHealthResult } from "./session-health.js";
+import { probeBrowserProfileDir, type SessionHealthResult } from "./session-health.js";
+import { resolveProfilesRoot } from "./session-health-sweep.js";
 
 export interface PublishInput {
   text: string;
@@ -96,7 +97,7 @@ export interface Adapter {
   edit(input: EditInput): Promise<EditResult>;
   delete(input: DeleteInput): Promise<DeleteResult>;
   verify(postUrl: string): Promise<VerifyResult>;
-  healthCheckSession?(profile: string): Promise<SessionHealthResult>;
+  healthCheckSession?(profile: string, profilesRoot?: string): Promise<SessionHealthResult>;
 }
 
 export abstract class BaseAdapter implements Adapter {
@@ -117,5 +118,9 @@ export abstract class BaseAdapter implements Adapter {
       reachable: response.ok,
       status: response.status,
     };
+  }
+
+  async healthCheckSession(profile: string, profilesRoot?: string): Promise<SessionHealthResult> {
+    return probeBrowserProfileDir(this.platform, profile, resolveProfilesRoot(profilesRoot));
   }
 }

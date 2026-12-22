@@ -55,3 +55,6 @@ export * from "./browser-engine/index.js";
 
 export { probeBrowserProfileDir } from "./session-health.js";
 export type { SessionHealthResult, SessionHealthStatus } from "./session-health.js";
+
+export { resolveProfilesRoot, sweepBrowserSessionHealth } from "./session-health-sweep.js";
+export type { SessionHealthTarget, SessionHealthSweepReport } from "./session-health-sweep.js";
