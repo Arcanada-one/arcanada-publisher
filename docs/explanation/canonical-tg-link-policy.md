@@ -5,7 +5,7 @@
 
 ## Rule
 
-Every social post (Facebook, LinkedIn, X/Twitter, VKontakte, Reddit — everything except `arcanada.ai` / `datarim.club` / other site domains in the ecosystem) **MUST** include a link to the canonical Telegram-channel post in the **first comment under the post** (not in the post body).
+Every social post (Facebook, LinkedIn, X/Twitter, VKontakte, Reddit — everything except `arcanada.ai` / `datarim.club` / other site domains of the laboratory) **MUST** include a link to the canonical Telegram-channel post in the **first comment under the post** (not in the post body).
 
 The canonical TG post lives in `@valentovtypes` (`Valentov Types Letters`, public channel, ID `-1003819390976`). URL pattern: `https://t.me/valentovtypes/<msg_id>`.
 
@@ -65,7 +65,7 @@ own link does not need a comment.
    ```
    Канонический пост (полная версия с картинками): https://t.me/valentovtypes/<msg_id>
    Статья на сайте: https://arcanada.ai/<lang>/blog/<slug>
-   [+ optional ecosystem project links per post topic]
+   [+ optional links to the laboratory's projects per post topic]
    ```
 6. If the post body declares «no links» as a rhetorical move (sci-fi posts, manifesto-style), the first comment **still** contains the TG canonical — treat it as attribution / sourcing, not as «links reinforcing claims».
 

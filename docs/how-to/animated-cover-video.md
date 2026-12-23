@@ -154,5 +154,5 @@ dev-tools/video/make-cycle-video.sh \
   square or 9:16 for a specific platform if needed).
 
 > This document is the canonical reference for the post-video house style. The
-> ecosystem publishing skill (`~/.claude/skills/publishing/SKILL.md` § Video
+> laboratory's publishing skill (`~/.claude/skills/publishing/SKILL.md` § Video
 > standard for social posts) mirrors these rules — keep the two in sync.

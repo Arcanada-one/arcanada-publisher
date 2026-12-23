@@ -29,7 +29,7 @@ reorder: TG → X → FB/LI/VK is the contract. See also
 ## 1. Post body — no site link (except Telegram and X)
 
 - The **article body MUST NOT contain a link to the site** (`arcanada.ai` / `datarim.club` / any
-  ecosystem site domain). All links live in the **first comment** under the post.
+  site domain of the laboratory). All links live in the **first comment** under the post.
 - **Exception:** in **Telegram** and **Twitter/X**, a link in the post body is allowed (these
   platforms do not penalize outbound links the way the FB/LinkedIn feed algorithms do).
 
