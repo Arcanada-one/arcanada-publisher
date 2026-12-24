@@ -69,6 +69,12 @@ This project automates **your own** social-media accounts via a browser the oper
 
 This project declares an explicit autonomy level — see [`aal.yaml`](./aal.yaml). The current level is **L1** (operator-initiated CLI). The next milestone is **L2** (agent-callable HTTP with per-call audit log), planned alongside the unified CLI/API package.
 
+## About
+
+Arcanada Publisher is a project of the Laboratory of Autonomous Systems and Technologies (LAST), Arcanada: <https://arcanada.ai/en/>. Contact: mail@arcanada.ai.
+
+Project page: <https://arcanada.ai/en/ecosystem/publisher>.
+
 ## License
 
 MIT. See [LICENSE](./LICENSE).
