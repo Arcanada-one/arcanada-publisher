@@ -1,13 +1,18 @@
 /**
- * session-health.ts — CF-31 Slice 3 (healthCheckSession() contract & base helper).
+ * session-health.ts — CF-31 (healthCheckSession() contract & zero-browser profile probe).
  *
- * Implements the unified SessionHealthResult contract required by
- * CF-DETERMINISTIC-SCRIPTS-AND-QUEUE-SPEC v1.4 §3.4 across all 7 Publisher adapters.
+ * Implements the fail-closed SessionHealthResult contract across Publisher adapters:
+ * - Validates profile name against PROFILE_NAME_PATTERN (INVALID_ARGS = 1)
+ * - Missing, non-directory, or empty profile dir -> NO_PROFILE (3)
+ * - Active CF-30 lease lock (.arcanada-profile-lease.json.lock) or Chromium
+ *   SingletonLock (including dangling Linux symlinks via fs.lstatSync) -> PROFILE_BUSY (19)
+ * - Populated, unlocked profile dir -> SUCCESS (0)
  */
 import fs from "node:fs";
 import path from "node:path";
-import { ErrorCode } from "./errors.js";
+import { AdapterError, ErrorCode } from "./errors.js";
 import type { Platform } from "./platform.js";
+import { PROFILE_NAME_PATTERN } from "./profile.js";
 
 export type SessionHealthStatus =
   | "ok"
@@ -16,6 +21,7 @@ export type SessionHealthStatus =
   | "auth_expired"
   | "captcha_handoff"
   | "consent_handoff"
+  | "unsupported"
   | "error";
 
 export interface SessionHealthResult {
@@ -28,11 +34,28 @@ export interface SessionHealthResult {
   detail: string;
 }
 
+const PROFILE_LEASE_SENTINEL = ".arcanada-profile-lease.json";
+const PROFILE_LOCK_NAMES = [`${PROFILE_LEASE_SENTINEL}.lock`, "SingletonLock"] as const;
+
+function pathExistsLstat(targetPath: string): boolean {
+  try {
+    fs.lstatSync(targetPath);
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      return false;
+    }
+    throw err;
+  }
+}
+
 /**
- * Deterministic pre-flight browser-profile check (zero browser launch, zero tokens):
- * - Missing profile dir -> NO_PROFILE (3)
- * - Active Chromium/Playwright SingletonLock or .cf-profile.lock -> PROFILE_BUSY (19)
- * - Existing unlocked profile dir -> SUCCESS (0, ready for read-only session probe)
+ * Deterministic pre-flight browser-profile check (zero browser launch, zero cookie reads):
+ * - Invalid profile name -> throws AdapterError(INVALID_ARGS = 1)
+ * - Missing, non-directory, or empty profile dir -> NO_PROFILE (3)
+ * - Active .arcanada-profile-lease.json.lock or Chromium SingletonLock
+ *   (including dangling symlinks) -> PROFILE_BUSY (19)
+ * - Existing populated unlocked profile dir -> SUCCESS (0)
  */
 export function probeBrowserProfileDir(
   platform: Platform,
@@ -40,10 +63,37 @@ export function probeBrowserProfileDir(
   profilesRoot: string,
   now: () => Date = () => new Date(),
 ): SessionHealthResult {
+  if (!PROFILE_NAME_PATTERN.test(profile)) {
+    throw new AdapterError(
+      ErrorCode.INVALID_ARGS,
+      `invalid profile name '${profile}'; must match ${PROFILE_NAME_PATTERN.source}`,
+      { platform, profile },
+    );
+  }
+
   const checkedAtUtc = now().toISOString();
   const profileDir = path.join(profilesRoot, platform, profile);
 
-  if (!fs.existsSync(profileDir) || !fs.statSync(profileDir).isDirectory()) {
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(profileDir);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      return {
+        ok: false,
+        platform,
+        profile,
+        status: "no_profile",
+        errorCode: ErrorCode.NO_PROFILE,
+        checkedAtUtc,
+        detail: `Profile directory missing: ${profileDir}`,
+      };
+    }
+    throw err;
+  }
+
+  if (!stat.isDirectory()) {
     return {
       ok: false,
       platform,
@@ -51,13 +101,13 @@ export function probeBrowserProfileDir(
       status: "no_profile",
       errorCode: ErrorCode.NO_PROFILE,
       checkedAtUtc,
-      detail: `Profile directory missing: ${profileDir}`,
+      detail: `Profile path is not a directory: ${profileDir}`,
     };
   }
 
-  for (const lockName of [".cf-profile.lock", "SingletonLock"]) {
+  for (const lockName of PROFILE_LOCK_NAMES) {
     const lockPath = path.join(profileDir, lockName);
-    if (fs.existsSync(lockPath)) {
+    if (pathExistsLstat(lockPath)) {
       return {
         ok: false,
         platform,
@@ -68,6 +118,19 @@ export function probeBrowserProfileDir(
         detail: `Profile lock present: ${lockName}`,
       };
     }
+  }
+
+  const entries = fs.readdirSync(profileDir).filter((entry) => entry !== PROFILE_LEASE_SENTINEL);
+  if (entries.length === 0) {
+    return {
+      ok: false,
+      platform,
+      profile,
+      status: "no_profile",
+      errorCode: ErrorCode.NO_PROFILE,
+      checkedAtUtc,
+      detail: `Profile directory is empty: ${profileDir}`,
+    };
   }
 
   return {

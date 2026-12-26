@@ -10,6 +10,7 @@
 //                               platform comment id/URN and --expected-author-profile-url is required;
 //                               Facebook and LinkedIn)
 //   arcanada-publisher login    --platform <p> [--profile <name>]
+//   arcanada-publisher health   [--platform <p> ...] [--profile <name>] [--json]
 //   arcanada-publisher server   [--bind <host>] [--port <n>]   (loopback API; 127.0.0.1:8787 default)
 
 import { run } from "./run.js";
@@ -18,6 +19,13 @@ export { run } from "./run.js";
 export { parseArgs, CliParseError } from "./parse-args.js";
 export type { ParsedArgs, Command } from "./parse-args.js";
 export { makeAdapter } from "./adapters.js";
+export {
+  DEFAULT_BROWSER_HEALTH_PLATFORMS,
+  computeHealthExitCode,
+  resolveHealthPlatforms,
+  runHealth,
+} from "./health.js";
+export type { RunHealthOptions } from "./health.js";
 
 async function main(): Promise<void> {
   const result = await run(process.argv.slice(2));

@@ -19,6 +19,7 @@ export type Command =
   | "delete"
   | "inspect"
   | "login"
+  | "health"
   | "server"
   | "video";
 
@@ -32,6 +33,7 @@ const COMMANDS = new Set<Command>([
   "delete",
   "inspect",
   "login",
+  "health",
   "server",
   "video",
 ]);
@@ -39,6 +41,10 @@ const COMMANDS = new Set<Command>([
 export interface ParsedArgs {
   command: Command;
   platform: string | undefined;
+  /** All `--platform` values in order (used by multi-platform `health` sweeps). */
+  platforms: string[];
+  /** Emit machine-readable JSON output (supported by `health`). */
+  json: boolean;
   textFile: string | undefined;
   images: string[];
   dryRun: boolean;
@@ -220,6 +226,7 @@ const BOOL_FLAGS = new Set([
   "--browser",
   "--single-article",
   "--no-waveform",
+  "--json",
 ]);
 
 export class CliParseError extends Error {}
@@ -235,6 +242,8 @@ export function parseArgs(argv: string[]): ParsedArgs {
   const out: ParsedArgs = {
     command: command as Command,
     platform: undefined,
+    platforms: [],
+    json: false,
     textFile: undefined,
     images: [],
     dryRun: false,
@@ -324,6 +333,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
       out.noWaveform = true;
       continue;
     }
+    if (flag === "--json") {
+      out.json = true;
+      continue;
+    }
     if (!VALUE_FLAGS.has(flag) && !BOOL_FLAGS.has(flag)) {
       throw new CliParseError(`unknown flag '${flag}'`);
     }
@@ -334,6 +347,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     switch (flag) {
       case "--platform":
         out.platform = value;
+        out.platforms.push(value);
         break;
       case "--text-file":
         out.textFile = value;

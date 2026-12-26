@@ -21,7 +21,7 @@ export type {
 
 export { assertLoopback, isLoopback } from "./network-guard.js";
 
-export { ProfileManager } from "./profile.js";
+export { ProfileManager, PROFILE_NAME_PATTERN } from "./profile.js";
 export type { ProfileManagerOptions } from "./profile.js";
 
 export { BaseAdapter } from "./adapter.js";

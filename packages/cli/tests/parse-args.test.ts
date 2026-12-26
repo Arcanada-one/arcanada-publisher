@@ -333,4 +333,28 @@ describe("cli parse-args (V-AC-11 flag contract)", () => {
       parseArgs(["video", "--cover", "c.jpg", "--out", "o.mp4", "--waveform-colors", "0xFFD24C"]),
     ).toThrow(CliParseError);
   });
+
+  it("health: parses optional repeated --platform, --profile, and --json", () => {
+    const def = parseArgs(["health"]);
+    expect(def.command).toBe("health");
+    expect(def.platforms).toEqual([]);
+    expect(def.profile).toBeUndefined();
+    expect(def.json).toBe(false);
+
+    const full = parseArgs([
+      "health",
+      "--platform",
+      "linkedin",
+      "--platform",
+      "x",
+      "--profile",
+      "brand",
+      "--json",
+    ]);
+    expect(full.command).toBe("health");
+    expect(full.platforms).toEqual(["linkedin", "x"]);
+    expect(full.platform).toBe("x");
+    expect(full.profile).toBe("brand");
+    expect(full.json).toBe(true);
+  });
 });

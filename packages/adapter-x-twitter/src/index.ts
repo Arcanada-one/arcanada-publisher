@@ -42,6 +42,7 @@ export interface XAdapterOptions {
 
 export class XAdapter extends BaseAdapter {
   readonly platform = "x" as const;
+  protected override readonly usesBrowserProfile = true;
   private readonly opts: XAdapterOptions;
 
   constructor(options: XAdapterOptions = {}) {

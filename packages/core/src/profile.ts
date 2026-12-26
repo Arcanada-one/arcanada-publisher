@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { AdapterError, ErrorCode } from "./errors.js";
 import type { Platform } from "./platform.js";
 
-const PROFILE_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+export const PROFILE_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 
 export interface ProfileManagerOptions {
   root?: string;

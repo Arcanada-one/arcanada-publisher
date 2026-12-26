@@ -49,6 +49,7 @@ export interface FacebookAdapterOptions {
 
 export class FacebookAdapter extends BaseAdapter {
   readonly platform = "facebook" as const;
+  protected override readonly usesBrowserProfile = true;
   private readonly opts: FacebookAdapterOptions;
 
   constructor(options: FacebookAdapterOptions = {}) {

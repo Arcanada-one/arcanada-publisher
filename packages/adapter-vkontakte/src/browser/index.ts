@@ -560,6 +560,7 @@ function resolveExpectedAccount(fromInput: { id?: string; name?: string }): {
 
 export class VKontakteBrowserAdapter extends BaseAdapter {
   readonly platform = "vkontakte" as const;
+  protected override readonly usesBrowserProfile = true;
   constructor(private readonly options: VkBrowserOptions = {}) {
     super();
   }

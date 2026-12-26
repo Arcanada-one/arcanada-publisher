@@ -15,6 +15,7 @@ import {
 import { listen } from "@arcanada/publisher-server";
 import { parseArgs, CliParseError, type ParsedArgs } from "./parse-args.js";
 import { makeAdapter } from "./adapters.js";
+import { runHealth } from "./health.js";
 
 export interface RunResult {
   code: number;
@@ -55,6 +56,9 @@ async function dispatch(args: ParsedArgs): Promise<RunResult> {
   }
   if (args.command === "video") {
     return runVideo(args);
+  }
+  if (args.command === "health") {
+    return runHealth(args);
   }
 
   if (!args.platform || !isPlatform(args.platform)) {

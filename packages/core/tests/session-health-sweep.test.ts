@@ -10,7 +10,7 @@ import {
   type LoginOptions,
   type PublishInput,
 } from "../src/adapter.js";
-import { ErrorCode } from "../src/errors.js";
+import { AdapterError, ErrorCode } from "../src/errors.js";
 import type { Platform } from "../src/platform.js";
 import type { CommentResult, DeleteResult, EditResult, PublishResult } from "../src/result.js";
 import { resolveProfilesRoot, sweepBrowserSessionHealth } from "../src/session-health-sweep.js";
@@ -18,7 +18,7 @@ import { resolveProfilesRoot, sweepBrowserSessionHealth } from "../src/session-h
 const FIXED_DATE = new Date("2026-12-22T06:35:00.000Z");
 const fixedNow = (): Date => FIXED_DATE;
 
-class StubAdapter extends BaseAdapter {
+class StubApiAdapter extends BaseAdapter {
   readonly platform: Platform;
 
   constructor(platform: Platform) {
@@ -43,30 +43,42 @@ class StubAdapter extends BaseAdapter {
   }
 }
 
+class StubBrowserAdapter extends StubApiAdapter {
+  protected override readonly usesBrowserProfile = true;
+}
+
 describe("resolveProfilesRoot", () => {
-  const originalEnv = process.env.ARCANADA_PUBLISHER_PROFILES_DIR;
+  const originalRootEnv = process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"];
+  const originalLegacyEnv = process.env["ARCANADA_PUBLISHER_PROFILES_DIR"];
 
   afterEach(() => {
-    if (originalEnv === undefined) {
-      delete process.env.ARCANADA_PUBLISHER_PROFILES_DIR;
+    if (originalRootEnv === undefined) {
+      delete process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"];
     } else {
-      process.env.ARCANADA_PUBLISHER_PROFILES_DIR = originalEnv;
+      process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"] = originalRootEnv;
+    }
+    if (originalLegacyEnv === undefined) {
+      delete process.env["ARCANADA_PUBLISHER_PROFILES_DIR"];
+    } else {
+      process.env["ARCANADA_PUBLISHER_PROFILES_DIR"] = originalLegacyEnv;
     }
   });
 
   it("prefers explicit root over env and default", () => {
-    process.env.ARCANADA_PUBLISHER_PROFILES_DIR = "/tmp/env-profiles";
+    process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"] = "/tmp/env-profiles";
     expect(resolveProfilesRoot("/tmp/explicit-profiles")).toBe("/tmp/explicit-profiles");
   });
 
-  it("falls back to ARCANADA_PUBLISHER_PROFILES_DIR when explicit root is omitted", () => {
-    process.env.ARCANADA_PUBLISHER_PROFILES_DIR = "/tmp/env-profiles";
-    expect(resolveProfilesRoot()).toBe("/tmp/env-profiles");
-    expect(resolveProfilesRoot("   ")).toBe("/tmp/env-profiles");
+  it("falls back to ARCANADA_PUBLISHER_PROFILES_ROOT when explicit root is omitted", () => {
+    delete process.env["ARCANADA_PUBLISHER_PROFILES_DIR"];
+    process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"] = "/tmp/env-profiles-root";
+    expect(resolveProfilesRoot()).toBe("/tmp/env-profiles-root");
+    expect(resolveProfilesRoot("   ")).toBe("/tmp/env-profiles-root");
   });
 
-  it("defaults to ~/.arcanada-publisher/profiles when unset", () => {
-    delete process.env.ARCANADA_PUBLISHER_PROFILES_DIR;
+  it("ignores retired ARCANADA_PUBLISHER_PROFILES_DIR and defaults to ~/.arcanada-publisher/profiles", () => {
+    delete process.env["ARCANADA_PUBLISHER_PROFILES_ROOT"];
+    process.env["ARCANADA_PUBLISHER_PROFILES_DIR"] = "/tmp/retired-dir";
     expect(resolveProfilesRoot()).toBe(path.join(os.homedir(), ".arcanada-publisher", "profiles"));
   });
 });
@@ -80,6 +92,13 @@ describe("sweepBrowserSessionHealth & BaseAdapter.healthCheckSession", () => {
     return dir;
   }
 
+  function makePopulatedProfile(root: string, platform: string, profile: string): string {
+    const profileDir = path.join(root, platform, profile);
+    fs.mkdirSync(path.join(profileDir, "Default"), { recursive: true });
+    fs.writeFileSync(path.join(profileDir, "Local State"), "{}\n", "utf8");
+    return profileDir;
+  }
+
   afterEach(() => {
     while (tempRoots.length > 0) {
       const dir = tempRoots.pop();
@@ -89,9 +108,9 @@ describe("sweepBrowserSessionHealth & BaseAdapter.healthCheckSession", () => {
 
   it("aggregates mixed healthy, busy, and missing profiles deterministically", () => {
     const root = makeRoot();
-    fs.mkdirSync(path.join(root, "linkedin", "default"), { recursive: true });
-    fs.mkdirSync(path.join(root, "facebook", "default"), { recursive: true });
-    fs.writeFileSync(path.join(root, "facebook", "default", ".cf-profile.lock"), "pid=1234\n");
+    makePopulatedProfile(root, "linkedin", "default");
+    const fbDir = makePopulatedProfile(root, "facebook", "default");
+    fs.mkdirSync(path.join(fbDir, ".arcanada-profile-lease.json.lock"), { recursive: true });
 
     const report = sweepBrowserSessionHealth(
       [
@@ -116,33 +135,42 @@ describe("sweepBrowserSessionHealth & BaseAdapter.healthCheckSession", () => {
     expect(report.results.map((r) => r.status)).toEqual(["ok", "profile_busy", "no_profile"]);
   });
 
-  it("returns a clean 0/0 report for empty target lists", () => {
+  it("fails closed with INVALID_ARGS (1) for an empty target list", () => {
     const root = makeRoot();
-    const report = sweepBrowserSessionHealth([], root, fixedNow);
-    expect(report).toEqual({
-      checkedAtUtc: FIXED_DATE.toISOString(),
-      profilesRoot: root,
-      total: 0,
-      healthy: 0,
-      degraded: 0,
-      results: [],
-    });
+    let caught: unknown;
+    try {
+      sweepBrowserSessionHealth([], root, fixedNow);
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(AdapterError);
+    expect((caught as AdapterError).code).toBe(ErrorCode.INVALID_ARGS);
   });
 
-  it("provides default BaseAdapter.healthCheckSession delegating to probeBrowserProfileDir", async () => {
+  it("fails closed with UNSUPPORTED_OPERATION (15) on BaseAdapter unless subclass opts in", async () => {
     const root = makeRoot();
-    fs.mkdirSync(path.join(root, "linkedin", "main"), { recursive: true });
-    fs.mkdirSync(path.join(root, "facebook", "busy"), { recursive: true });
-    fs.writeFileSync(path.join(root, "facebook", "busy", "SingletonLock"), "");
+    makePopulatedProfile(root, "reddit", "default");
 
-    const li = new StubAdapter("linkedin");
+    const apiAdapter = new StubApiAdapter("reddit");
+    const res = await apiAdapter.healthCheckSession("default", root);
+    expect(res.ok).toBe(false);
+    expect(res.errorCode).toBe(ErrorCode.UNSUPPORTED_OPERATION);
+  });
+
+  it("delegates to probeBrowserProfileDir for browser-opted-in BaseAdapter subclasses", async () => {
+    const root = makeRoot();
+    makePopulatedProfile(root, "linkedin", "main");
+    const busyDir = makePopulatedProfile(root, "facebook", "busy");
+    fs.symlinkSync("host-999999", path.join(busyDir, "SingletonLock"));
+
+    const li = new StubBrowserAdapter("linkedin");
     const okRes = await li.healthCheckSession("main", root);
     expect(okRes.ok).toBe(true);
     expect(okRes.platform).toBe("linkedin");
     expect(okRes.profile).toBe("main");
     expect(okRes.errorCode).toBe(ErrorCode.SUCCESS);
 
-    const fb = new StubAdapter("facebook");
+    const fb = new StubBrowserAdapter("facebook");
     const busyRes = await fb.healthCheckSession("busy", root);
     expect(busyRes.ok).toBe(false);
     expect(busyRes.status).toBe("profile_busy");

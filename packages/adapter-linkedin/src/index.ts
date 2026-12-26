@@ -61,6 +61,7 @@ export interface LinkedInAdapterOptions {
 
 export class LinkedInAdapter extends BaseAdapter {
   readonly platform = "linkedin" as const;
+  protected override readonly usesBrowserProfile = true;
   private readonly opts: LinkedInAdapterOptions;
 
   constructor(options: LinkedInAdapterOptions = {}) {

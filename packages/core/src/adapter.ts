@@ -1,3 +1,4 @@
+import { ErrorCode } from "./errors.js";
 import type {
   CommentResult,
   DeleteResult,
@@ -120,7 +121,25 @@ export abstract class BaseAdapter implements Adapter {
     };
   }
 
+  /**
+   * Browser-backed adapters opt in by setting this to `true`. API/token
+   * adapters inherit `false` so `healthCheckSession()` fails closed with
+   * UNSUPPORTED_OPERATION (15) instead of probing a browser profile directory.
+   */
+  protected readonly usesBrowserProfile: boolean = false;
+
   async healthCheckSession(profile: string, profilesRoot?: string): Promise<SessionHealthResult> {
+    if (!this.usesBrowserProfile) {
+      return {
+        ok: false,
+        platform: this.platform,
+        profile,
+        status: "unsupported",
+        errorCode: ErrorCode.UNSUPPORTED_OPERATION,
+        checkedAtUtc: new Date().toISOString(),
+        detail: `${this.platform} adapter uses API/token auth; browser-profile session health check is unsupported`,
+      };
+    }
     return probeBrowserProfileDir(this.platform, profile, resolveProfilesRoot(profilesRoot));
   }
 }
