@@ -56,7 +56,7 @@ All five platform adapters (Facebook, LinkedIn, X, Reddit, VKontakte), the unifi
 
 ## Status disclosure
 
-This project automates **your own** social-media accounts via a browser the operator drives. Each supported platform's terms of service restrict automation, and the risk of account action is borne by the operator. Read [`SECURITY.md`](./SECURITY.md) and [`accepted-risk.yml`](./accepted-risk.yml) before use.
+This project automates **your own** social-media accounts via a browser the operator drives. Each supported platform's terms of service restrict automation, and the risk of account action is borne by the operator. No platform risk is accepted at present. Whoever switches a platform on again first needs the operator's order and a new acceptance by both stewards, recorded in `accepted-risk.yml`. Read [`SECURITY.md`](./SECURITY.md) and [`accepted-risk.yml`](./accepted-risk.yml) before use.
 
 ## Documentation
 

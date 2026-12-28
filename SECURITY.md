@@ -41,7 +41,7 @@ This tool runs locally with operator-owned credentials persisted in a Playwright
 1. **Credential exfiltration via persistent profile leakage.** Profile directories contain session cookies. The `ProfileManager` creates profile dirs with `0700` permissions and the default storage root lives under `~/.arcanada-publisher/profiles/`, which is gitignored. Operators are responsible for backups and disk encryption.
 2. **Agent-callable HTTP surface exposure (Phase 6).** The HTTP API binds to `127.0.0.1` by default. Network guard (`assertLoopback`) refuses non-loopback binds without an explicit Tailscale opt-in flag. Tier-3 (public IP) binding is hard-blocked.
 3. **Supply-chain CVEs.** The CI `audit` job fails on any high-or-higher severity advisory in production dependencies. Accepted-risk exceptions, if any, are documented in `accepted-risk.yml` with an expiry date.
-4. **Platform ToS violation.** Each adapter automates only the operator's own account through a manually authenticated session. ToS risk is disclosed in `accepted-risk.yml` and accepted by the operator.
+4. **Platform ToS violation.** Each adapter automates only the operator's own account through a manually authenticated session. No platform risk is accepted at present. Whoever switches a platform on again first needs the operator's order and a new acceptance by both stewards, recorded in `accepted-risk.yml`.
 
 ## Operator Disclosure
 

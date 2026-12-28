@@ -161,9 +161,9 @@ the Vitest reporter. Screenshots from failure-paths land in
 
 This adapter automates Facebook account interaction through a persistent
 Playwright session, which conflicts with the literal text of Facebook ToS
-§3.2.3. The risk is accepted under `accepted-risk.yml#tos-facebook` of the
-monorepo and renewed on the standard 90-day cadence. See
-[`SECURITY.md`](../../SECURITY.md).
+§3.2.3. No platform risk is accepted at present. Whoever switches a platform on
+again first needs the operator's order and a new acceptance by both stewards,
+recorded in `accepted-risk.yml`. See [`SECURITY.md`](../../SECURITY.md).
 
 ## Migration notes
 

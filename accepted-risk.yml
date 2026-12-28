@@ -1,87 +1,29 @@
 ---
-version: 1
-review_owner: paxbeach@gmail.com
-risks:
-  - id: tos-facebook
-    description: >-
-      Facebook Platform Terms restrict automation of the platform. This
-      project automates only the operator's own personal profile via a
-      Playwright session authenticated once in headed mode by the operator;
-      no Graph API misuse, no scraping of others' content, no fake-account
-      workflows. Posture: browser automation, single-user assistive, no
-      circumvention of platform anti-bot or rate-limit controls. ToS risk is
-      borne by the operator.
-    severity: high
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-05-21
-    expires: 2026-08-19
-  - id: tos-linkedin
-    description: >-
-      LinkedIn User Agreement restricts automation. This project automates
-      only the operator's own profile through a Playwright session the
-      operator has manually logged into. No data scraping, no connection
-      spamming. Posture: browser automation, single-user assistive, no
-      circumvention of platform anti-bot or rate-limit controls. ToS risk is
-      borne by the operator.
-    severity: high
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-05-21
-    expires: 2026-08-19
-  - id: tos-x-twitter
-    description: >-
-      X Developer Agreement restricts automation of the service. This
-      project automates the operator's own account via a Playwright-managed
-      browser session. No third-party scraping, no spam patterns. Posture:
-      browser automation, single-user assistive, no circumvention of platform
-      anti-bot or rate-limit controls — the adapter detects the "temporarily
-      limited" notice and stops rather than retrying. ToS risk is borne by
-      the operator.
-    severity: high
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-05-21
-    expires: 2026-08-19
-  - id: tos-reddit
-    description: >-
-      Reddit User Agreement and content policy restrict automated behavior.
-      This project posts and comments as the operator's own account through
-      the official OAuth API using the operator's own token, with platform
-      rate limits respected by design. Posture: single-user assistive
-      automation, no circumvention of platform anti-bot or rate-limit
-      controls. ToS risk is borne by the operator.
-    severity: high
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-05-21
-    expires: 2026-08-19
-  - id: tos-vkontakte
-    description: >-
-      VKontakte service rules restrict automated activity. This project posts
-      and comments on the operator's own wall through the official VK API
-      using the operator's own token. No scraping, no message blasts.
-      Posture: single-user assistive automation, no circumvention of platform
-      anti-bot or rate-limit controls. ToS risk is borne by the operator.
-    severity: high
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-05-21
-    expires: 2026-08-19
-  # PUB-0035 (YouTube adapter) — accepted residuals from the do-2 verify round
+schema_version: 1
+review_owner: Content-Brain
+entries:
   - id: youtube-cli-per-process-limiter
-    description: >-
+    severity: low
+    scope: runtime
+    reason: >-
       The module-scoped preflight/live rate limiters are per-process; a loop
       shelling out one `arcanada-publisher publish` per iteration is never
       metered (each CLI process starts at zero). The control is effective on
       the long-lived loopback API server, which is the agent-facing surface;
       the CLI is operator-driven by design.
-    severity: low
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-07-16
-    expires: 2026-10-14
+    reviewed_by: agent
+    accepted_by: [DEUS-Arcana, DEVIL-Arcana]
+    last_review: 2026-12-27
+    re_review: 2027-03-27
   - id: youtube-post-upload-trace-fail-soft
-    description: >-
+    severity: low
+    scope: runtime
+    reason: >-
       If a post-upload step fails AND the audit sink is unwritable, the
       completed upload's best-effort audit trace drops (stderr line emitted);
       the videoId remains recorded in the 0600 upload ledger and the
       success-path audit stays fail-closed.
-    severity: low
-    accepted_by: paxbeach@gmail.com
-    accepted_on: 2026-07-16
-    expires: 2026-10-14
+    reviewed_by: agent
+    accepted_by: [DEUS-Arcana, DEVIL-Arcana]
+    last_review: 2026-12-27
+    re_review: 2027-03-27
